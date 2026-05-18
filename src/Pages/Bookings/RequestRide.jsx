@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
-import { FaArrowLeft, FaMapMarkerAlt, FaLocationArrow, FaClock, FaCalendarAlt, FaCar, FaMotorcycle, FaShuttleVan } from "react-icons/fa";
+// Added FaCarSide for the Mini Car icon
+import { FaArrowLeft, FaMapMarkerAlt, FaLocationArrow, FaClock, FaCalendarAlt, FaCar, FaMotorcycle, FaShuttleVan, FaCarSide } from "react-icons/fa";
 import { MdOutlineMoped } from "react-icons/md";
 
 const RequestRide = () => {
@@ -38,7 +39,6 @@ const RequestRide = () => {
     setEstimatedFare(null); // Reset fare if they change vehicle
   };
 
-  // NEW: Call Ashini's Pricing API
   const calculateFare = async () => {
     if (!formData.distanceKm) {
       setError("Please enter an estimated distance to calculate fare.");
@@ -66,7 +66,6 @@ const RequestRide = () => {
     setLoading(true);
     setError("");
 
-    // Updated payload mapping to the new BookingDto
     const payload = {
       customerId: user.id,
       pickupLocation: formData.pickupLocation,
@@ -136,23 +135,36 @@ const RequestRide = () => {
           {/* Section 2: Vehicle Selection */}
           <div className="bg-white p-6 md:p-8 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
              <label className="block text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Select Vehicle Class</label>
-             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+             
+             {/* Changed to md:grid-cols-5 to fit all 5 vehicles */}
+             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+               
                <div onClick={() => handleVehicleSelect("BIKE")} className={`cursor-pointer border-2 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 transition-all ${formData.vehicleType === "BIKE" ? "border-[#ccff00] bg-[#faffeb]" : "border-gray-100 bg-white"}`}>
                  <FaMotorcycle size={28} className={formData.vehicleType === "BIKE" ? "text-gray-900" : "text-gray-400"} />
                  <span className="text-xs font-bold">Bike</span>
                </div>
+               
                <div onClick={() => handleVehicleSelect("THREE_WHEELER")} className={`cursor-pointer border-2 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 transition-all ${formData.vehicleType === "THREE_WHEELER" ? "border-[#ccff00] bg-[#faffeb]" : "border-gray-100 bg-white"}`}>
                  <MdOutlineMoped size={32} className={formData.vehicleType === "THREE_WHEELER" ? "text-gray-900" : "text-gray-400"} />
-                 <span className="text-xs font-bold">Tuk-Tuk</span>
+                 <span className="text-xs font-bold text-center">Tuk-Tuk</span>
                </div>
+
+               {/* NEW: Mini Car */}
+               <div onClick={() => handleVehicleSelect("MINI_CAR")} className={`cursor-pointer border-2 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 transition-all ${formData.vehicleType === "MINI_CAR" ? "border-[#ccff00] bg-[#faffeb]" : "border-gray-100 bg-white"}`}>
+                 <FaCarSide size={28} className={formData.vehicleType === "MINI_CAR" ? "text-gray-900" : "text-gray-400"} />
+                 <span className="text-xs font-bold text-center">Mini Car</span>
+               </div>
+
                <div onClick={() => handleVehicleSelect("SEDAN")} className={`cursor-pointer border-2 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 transition-all ${formData.vehicleType === "SEDAN" ? "border-[#ccff00] bg-[#faffeb]" : "border-gray-100 bg-white"}`}>
                  <FaCar size={28} className={formData.vehicleType === "SEDAN" ? "text-gray-900" : "text-gray-400"} />
                  <span className="text-xs font-bold">Sedan</span>
                </div>
+               
                <div onClick={() => handleVehicleSelect("VAN")} className={`cursor-pointer border-2 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 transition-all ${formData.vehicleType === "VAN" ? "border-[#ccff00] bg-[#faffeb]" : "border-gray-100 bg-white"}`}>
                  <FaShuttleVan size={28} className={formData.vehicleType === "VAN" ? "text-gray-900" : "text-gray-400"} />
                  <span className="text-xs font-bold">Van</span>
                </div>
+               
              </div>
           </div>
 
