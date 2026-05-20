@@ -34,7 +34,7 @@ const SubmitReview = () => {
 
     try {
       // Hitting Tharani's backend endpoint
-      await axios.post("http://localhost:8080/api/reviews/submit", {
+      await axios.post("http://localhost:8080/api/assessments/submit", {
         ...formData,
         customerId: user.id
       });
