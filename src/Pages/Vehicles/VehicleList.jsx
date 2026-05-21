@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { FaCar, FaMotorcycle, FaShuttleVan, FaPlus, FaIdCard, FaInfoCircle } from "react-icons/fa";
+import { FaCar, FaMotorcycle, FaShuttleVan, FaPlus, FaIdCard, FaInfoCircle, FaTrash } from "react-icons/fa";
 import { MdOutlineMoped } from "react-icons/md";
 
 const VehicleList = () => {
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [licenseInfo, setLicenseInfo] = useState({}); // Stores the polymorphic license strings
-  const [fetchingLicense, setFetchingLicense] = useState(null); // Tracks which button is loading
+  const [licenseInfo, setLicenseInfo] = useState({}); 
+  const [fetchingLicense, setFetchingLicense] = useState(null); 
 
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem("dashdrive_user"));
@@ -32,13 +32,36 @@ const VehicleList = () => {
     }
   };
 
-  // ---> VIVA POINT: Triggering the Polymorphic Backend Method <---
+  // CRUD: UPDATE STATUS
+  const handleStatusChange = async (vehicleId, newStatus) => {
+    try {
+      await axios.put(`http://localhost:8080/api/vehicles/${vehicleId}/status?status=${newStatus}`);
+      // Update the UI instantly without reloading the page
+      setVehicles(vehicles.map(v => v.id === vehicleId ? { ...v, status: newStatus } : v));
+    } catch (error) {
+      console.error("Error updating status:", error);
+      alert("Failed to update vehicle status.");
+    }
+  };
+
+  // CRUD: DELETE VEHICLE
+  const handleDelete = async (vehicleId) => {
+    if (!window.confirm("Are you sure you want to permanently delete this vehicle from your fleet?")) return;
+    
+    try {
+      await axios.delete(`http://localhost:8080/api/vehicles/${vehicleId}`);
+      // Remove the deleted vehicle from the UI instantly
+      setVehicles(vehicles.filter(v => v.id !== vehicleId));
+    } catch (error) {
+      console.error("Error deleting vehicle:", error);
+      alert("Failed to delete vehicle. It may be linked to active trips.");
+    }
+  };
+
   const checkRequiredLicense = async (vehicleId) => {
     setFetchingLicense(vehicleId);
     try {
       const response = await axios.get(`http://localhost:8080/api/vehicles/${vehicleId}/required-license`);
-      
-      // Update the state to show this specific vehicle's requirement
       setLicenseInfo(prev => ({ ...prev, [vehicleId]: response.data }));
     } catch (error) {
       console.error("Error fetching license requirement", error);
@@ -64,7 +87,6 @@ const VehicleList = () => {
     <div className="min-h-screen bg-[#fafafa] p-4 md:p-8 font-sans pb-20">
       <div className="max-w-7xl mx-auto">
         
-        {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
           <div>
             <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">My Fleet</h1>
@@ -77,7 +99,6 @@ const VehicleList = () => {
           </Link>
         </div>
 
-        {/* Empty State */}
         {vehicles.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
             <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -90,26 +111,41 @@ const VehicleList = () => {
             </Link>
           </div>
         ) : (
-          /* Vehicle Grid */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {vehicles.map((vehicle) => (
-              <div key={vehicle.id} className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:border-[#ccff00] transition-all group flex flex-col">
+              <div key={vehicle.id} className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:border-[#ccff00] transition-all group flex flex-col relative">
                 
+                {/* Delete Button (Top Right) */}
+                <button 
+                  onClick={() => handleDelete(vehicle.id)}
+                  className="absolute top-6 right-6 text-gray-300 hover:text-red-500 hover:bg-red-50 p-2 rounded-lg transition"
+                  title="Delete Vehicle"
+                >
+                  <FaTrash />
+                </button>
+
                 {/* Top Row: Status & Icon */}
-                <div className="flex justify-between items-start mb-6">
+                <div className="flex justify-between items-start mb-6 pr-10">
                   <div className="w-14 h-14 bg-gray-50 group-hover:bg-[#faffeb] text-gray-900 rounded-2xl flex items-center justify-center transition-colors">
                     {getVehicleIcon(vehicle.vehicleType || vehicle.dtype?.toUpperCase() || "SEDAN")}
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
-                    vehicle.status === "AVAILABLE" ? "bg-green-100 text-green-700" : 
-                    vehicle.status === "MAINTENANCE" ? "bg-orange-100 text-orange-700" : 
-                    "bg-blue-100 text-blue-700"
-                  }`}>
-                    {vehicle.status}
-                  </span>
+                  
+                  {/* Interactive Status Dropdown */}
+                  <select
+                    value={vehicle.status}
+                    onChange={(e) => handleStatusChange(vehicle.id, e.target.value)}
+                    className={`appearance-none cursor-pointer px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider outline-none transition-all border ${
+                      vehicle.status === "AVAILABLE" ? "bg-green-50 text-green-700 border-green-200 focus:ring-2 focus:ring-green-400" : 
+                      vehicle.status === "MAINTENANCE" ? "bg-orange-50 text-orange-700 border-orange-200 focus:ring-2 focus:ring-orange-400" : 
+                      "bg-blue-50 text-blue-700 border-blue-200 focus:ring-2 focus:ring-blue-400"
+                    }`}
+                  >
+                    <option value="AVAILABLE">Available</option>
+                    <option value="ON_TRIP">On Trip</option>
+                    <option value="MAINTENANCE">Maintenance</option>
+                  </select>
                 </div>
 
-                {/* Details */}
                 <div className="mb-6 flex-1">
                   <h3 className="text-2xl font-extrabold text-gray-900 uppercase tracking-tight mb-1">
                     {vehicle.licensePlate}
@@ -119,7 +155,6 @@ const VehicleList = () => {
                   </p>
                 </div>
 
-                {/* Polymorphism Showcase Block */}
                 <div className="bg-gray-50 rounded-2xl p-4 mt-auto border border-gray-100">
                   {licenseInfo[vehicle.id] ? (
                     <div className="animate-fade-in">
