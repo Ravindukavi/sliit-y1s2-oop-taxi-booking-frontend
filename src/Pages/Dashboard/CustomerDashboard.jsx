@@ -18,7 +18,8 @@ const CustomerDashboard = () => {
       <div className="bg-[#faffeb] border border-[#ccff00] rounded-3xl p-8 md:p-10 shadow-sm flex justify-between items-center relative overflow-hidden">
         <div className="relative z-10">
           <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-3 tracking-tight">
-            Ready for a ride, {user.fullName.split(" ")[0]}?
+            {/* FIXED: Changed user.fullName to user.name to prevent crashing */}
+            Ready for a ride, {user.name ? user.name.split(" ")[0] : "Passenger"}?
           </h1>
           <p className="text-gray-600 font-medium">
             Select a service below to get moving.

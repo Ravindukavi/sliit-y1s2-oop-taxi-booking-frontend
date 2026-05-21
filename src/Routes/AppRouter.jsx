@@ -13,6 +13,7 @@ import MainLayout from "../layout/MainLayout";
 // Dashboards
 import CustomerDashboard from "../Pages/Dashboard/CustomerDashboard";
 import DriverDashboard from "../Pages/Dashboard/DriverDashboard";
+import SuperAdminDashboard from "../Pages/Dashboard/SuperAdminDashboard";
 
 // Fleet Management (Member 02 - Janith)
 import VehicleList from "../Pages/Vehicles/VehicleList";
@@ -43,7 +44,6 @@ function AppRouter() {
         </Route>
 
         {/* ----------------- CUSTOMER SECURE ROUTES ----------------- */}
-        {/* By not putting a 'path' here, this just acts as a security wrapper! */}
         <Route element={ <RoleRoute allowedRole="CUSTOMER"><MainLayout /></RoleRoute> }>
           <Route path="/customer/dashboard" element={<CustomerDashboard />} />
           
@@ -68,6 +68,12 @@ function AppRouter() {
           {/* Janith's Fleet Management Routes */}
           <Route path="/vehicles" element={<VehicleList />} /> 
           <Route path="/vehicles/add" element={<AddVehicleForm />} />
+        </Route>
+
+        {/* ----------------- SUPER ADMIN SECURE ROUTES (FIXED & SEPARATED) ----------------- */}
+        <Route element={ <RoleRoute allowedRole="SUPER_ADMIN" /> }>
+          {/* Standalone route to prevent MainLayout sidebar crashes */}
+          <Route path="/admin/dashboard" element={<SuperAdminDashboard />} />
         </Route>
 
         {/* ----------------- FALLBACK ROUTES ----------------- */}
