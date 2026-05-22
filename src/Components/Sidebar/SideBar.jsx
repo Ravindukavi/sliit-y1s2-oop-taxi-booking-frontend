@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { customerNavItems, driverNavItems } from "../../config/navigation";
+// FIXED: Imported superAdminNavItems here
+import { customerNavItems, driverNavItems, superAdminNavItems } from "../../config/navigation"; 
 import { FaChevronDown } from "react-icons/fa";
 import { useState, useEffect, useRef } from "react";
 
@@ -8,7 +9,14 @@ const Sidebar = ({ isVisible }) => {
   const navigate = useNavigate();
 
   const user = JSON.parse(localStorage.getItem("dashdrive_user"));
-  const navItems = user?.role === "DRIVER" ? driverNavItems : customerNavItems;
+  
+  // FIXED: Added dynamic role checking for all 3 roles
+  let navItems = customerNavItems;
+  if (user?.role === "DRIVER") {
+    navItems = driverNavItems;
+  } else if (user?.role === "SUPER_ADMIN") {
+    navItems = superAdminNavItems;
+  }
 
   const [expandedTabs, setExpandedTabs] = useState(() => {
     const currentMainPath = location.pathname.split("/")[1];
@@ -49,13 +57,12 @@ const Sidebar = ({ isVisible }) => {
       <div className="sticky top-0 bg-white z-10 py-6 px-2 border-b border-gray-50 mb-6">
         <div
           className="flex items-center gap-3 cursor-pointer"
-          onClick={() =>
-            navigate(
-              user?.role === "DRIVER"
-                ? "/driver/dashboard"
-                : "/customer/dashboard",
-            )
-          }
+          onClick={() => {
+            // FIXED: Route to the correct dashboard based on role when clicking the logo
+            if (user?.role === "SUPER_ADMIN") navigate("/admin/dashboard");
+            else if (user?.role === "DRIVER") navigate("/driver/dashboard");
+            else navigate("/customer/dashboard");
+          }}
         >
           <div className="w-10 h-10 bg-[#ccff00] rounded-xl flex items-center justify-center text-gray-900 font-extrabold text-xl shadow-sm">
             D
@@ -65,7 +72,8 @@ const Sidebar = ({ isVisible }) => {
               Dash Drive
             </h1>
             <span className="text-xs text-gray-500 font-semibold tracking-wider uppercase">
-              {user?.role === "DRIVER" ? "Driver Portal" : "Passenger"}
+              {/* FIXED: Display correct portal name based on role */}
+              {user?.role === "SUPER_ADMIN" ? "System Admin" : user?.role === "DRIVER" ? "Driver Portal" : "Passenger"}
             </span>
           </div>
         </div>
