@@ -20,10 +20,14 @@ const Login = () => {
       );
       const userData = response.data;
 
+      // Save to localStorage with the backend-provided role property
       localStorage.setItem("dashdrive_user", JSON.stringify(userData));
 
+      // Evaluates role attributes cleanly to route users directly
       if (userData.role === "DRIVER") {
         navigate("/driver/dashboard");
+      } else if (userData.role === "SUPER_ADMIN") {
+        navigate("/admin/dashboard");
       } else {
         navigate("/customer/dashboard");
       }
@@ -99,7 +103,6 @@ const Login = () => {
             </a>
           </div>
 
-          {/* Signature Lime Green Button */}
           <button
             type="submit"
             disabled={loading}
