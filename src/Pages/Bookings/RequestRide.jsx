@@ -87,7 +87,8 @@ const RequestRide = () => {
       dropoffLocation: formData.dropoffLocation,
       estimatedFare: estimatedFare,
       type: formData.type,
-      scheduledTimeISO: formData.type === "SCHEDULED" ? new Date(formData.bookingTime).toISOString() : null
+      scheduledTimeISO: formData.type === "SCHEDULED" ? new Date(formData.bookingTime).toISOString() : null,
+      requestedVehicleType: formData.vehicleType
     };
 
     try {

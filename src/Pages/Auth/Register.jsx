@@ -26,8 +26,18 @@ const Register = () => {
     setLoading(true);
     setError("");
 
+    // Maps your original form fields to match Sahan's backend UserDto expectancies
+    const backendPayload = {
+      name: userData.fullName,
+      email: userData.email,
+      password: userData.password,
+      phoneNumber: userData.phoneNumber,
+      role: userData.role,
+      licenseNumber: userData.role === "DRIVER" ? userData.licenseNumber : null
+    };
+
     try {
-      await axios.post("http://localhost:8080/api/users/register", userData);
+      await axios.post("http://localhost:8080/api/users/register", backendPayload);
       alert(
         userData.role === "CUSTOMER"
           ? "Passenger Account Created!"
@@ -35,7 +45,7 @@ const Register = () => {
       );
       navigate("/login");
     } catch (err) {
-      setError(err.response?.data || "Registration failed. Please try again.");
+      setError(err.response?.data?.message || "Registration failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -43,7 +53,7 @@ const Register = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#f2fceb] via-white to-white relative p-4 font-sans">
-      {/* Top Right "Already have an account?" link (Matching the mockup) */}
+      {/* Top Right "Already have an account?" link */}
       <div className="absolute top-6 right-8 text-sm font-medium text-gray-500 hidden sm:block">
         Already have an account?{" "}
         <Link
@@ -76,7 +86,7 @@ const Register = () => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Pill-shaped Role Toggle (Matching the mockup) */}
+          {/* Pill-shaped Role Toggle */}
           <div className="bg-gray-50 p-1 rounded-full flex border border-gray-200 mb-6">
             <button
               type="button"

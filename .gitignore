@@ -42,3 +42,6 @@ vite.svg
 
 # TypeScript
 *.tsbuildinfo
+
+# Archives
+*.zip
